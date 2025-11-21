@@ -1,0 +1,33 @@
+from urllib.request import urlopen
+from bs4 import BeautifulSoup  
+
+def extract_info(soup):
+    res = []
+    
+    bs4_titles = soup.find_all("a", class_="advert__content-title")
+    bs4_prices = soup.find_all("div", class_="advert__price")
+
+    for i, title in enumerate(bs4_titles):
+        data = [x.strip() for x in title.text.strip().split(",")]
+        price = bs4_prices[i].text.strip() if i < len(bs4_prices) else "0"  
+
+        res.append({
+            "rooms": data[0] if len(data) > 0 else None,
+            "floor": data[1] if len(data) > 1 else None,
+            "sq": data[2] if len(data) > 2 else None,
+            "loc": data[3] if len(data) > 3 else None,
+            "price": price
+            })
+    return res 
+
+url = "https://somon.tj/nedvizhimost/arenda-kvartir/"
+
+html_content = urlopen(url)
+
+soup = BeautifulSoup(html_content, "html.parser") 
+
+res = extract_info(soup)
+
+print(f"Here the parsing result of {url}")
+for item in res:
+    print(item)
